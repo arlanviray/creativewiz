@@ -34,23 +34,21 @@ function Contact() {
       <section className="contact-form">
         <div className="content max-width-md p-t-48">
           {(() => {
-            if (actionData && actionData.sent === true) {
-              return (
-                <div
-                  className="h2 align-center"
-                  dangerouslySetInnerHTML={{ __html: actionData.message }}
-                ></div>
-              )
-            } else if (actionData && actionData.sent === false) {
-              return (
-                <div
-                  className="h2 align-center"
-                  dangerouslySetInnerHTML={{ __html: actionData.message }}
-                ></div>
-              )
+            if (actionData && _.isBoolean(actionData.sent)) {
+              // render as text, never as HTML
+              return <div className="h2 align-center">{actionData.message}</div>
             } else {
               return (
                 <Form method="post" action="/contact">
+                  {/* honeypot: hidden from people, bots fill it in */}
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    style={{ position: "absolute", left: "-9999px" }}
+                  />
                   <div className="input-wrapper">
                     <input
                       type="text"
@@ -125,6 +123,7 @@ export const contactAction = async ({ request }) => {
     name: fData.get("name"),
     email: fData.get("email"),
     message: fData.get("message"),
+    website: fData.get("website"),
   }
 
   if (_.isEmpty(submitData.name)) {
@@ -140,6 +139,14 @@ export const contactAction = async ({ request }) => {
       return response.data
     } catch (error) {
       console.warn(error)
+      // validation errors: keep the form so the visitor can fix it
+      if (error.response && error.response.status === 422) {
+        return toast.error(error.response.data.message, { toastId: "server" })
+      }
+      return {
+        sent: false,
+        message: "Something went wrong. Please try again later.",
+      }
     }
   }
 }
