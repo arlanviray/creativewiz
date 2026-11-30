@@ -1,8 +1,6 @@
 import { toast } from "react-toastify"
 import { contactAction, validateContact, type ContactFormData } from "./Contact"
 
-// the Contentful client needs real credentials; the action doesn't use it
-vi.mock("../helpers/Client", () => ({ client: {} }))
 vi.mock("react-toastify", () => ({ toast: { error: vi.fn() } }))
 
 const form: ContactFormData = {
@@ -39,9 +37,9 @@ describe("validateContact", () => {
   })
 
   it.each([
-    ["name", "Name is empty!"],
-    ["email", "Email is empty!"],
-    ["message", "Message is empty!"],
+    ["name", "Please enter your name."],
+    ["email", "Please enter your email address."],
+    ["message", "Please write a message."],
   ] as const)("reports a missing %s", (field, message) => {
     expect(validateContact({ ...form, [field]: "   " })).toBe(message)
   })
@@ -53,7 +51,7 @@ describe("contactAction", () => {
     await expect(submit({ name: "" })).resolves.toBeNull()
     expect(fetch).not.toHaveBeenCalled()
     expect(toast.error).toHaveBeenCalledWith(
-      "Name is empty!",
+      "Please enter your name.",
       expect.anything(),
     )
   })

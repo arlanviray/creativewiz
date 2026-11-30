@@ -26,8 +26,9 @@ export default defineConfig([
         "warn",
         {
           allowExportNames: [
-            "worksLoader",
-            "contactLoader",
+            "archiveLoader",
+            "archiveType",
+            "demoUrl",
             "contactAction",
             "validateContact",
           ],

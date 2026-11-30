@@ -1,9 +1,10 @@
 import {
+  applyTypeMode,
+  currentTypeMode,
   getTypeMode,
   isValidEmailAddress,
   isValidPhoneNumber,
-  setDarkMode,
-  setLightMode,
+  setTypeMode,
 } from "./Utils"
 
 describe("isValidEmailAddress", () => {
@@ -34,18 +35,33 @@ describe("isValidPhoneNumber", () => {
 })
 
 describe("light/dark mode", () => {
-  it("stores the mode and swaps the body class", () => {
-    setDarkMode()
-    expect(getTypeMode()).toBe("dark")
-    expect(document.body).toHaveClass("dark-mode")
-
-    setLightMode()
-    expect(getTypeMode()).toBe("light")
-    expect(document.body).toHaveClass("light-mode")
-    expect(document.body).not.toHaveClass("dark-mode")
+  it("follows the system setting until a mode is chosen", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("dark"),
+    }))
+    expect(getTypeMode()).toBeNull()
+    expect(currentTypeMode()).toBe("dark")
+    vi.unstubAllGlobals()
   })
 
-  it("returns null before a mode is chosen", () => {
+  it("saves the chosen mode and sets data-theme on <html>", () => {
+    setTypeMode("dark")
+    expect(getTypeMode()).toBe("dark")
+    expect(document.documentElement.dataset.theme).toBe("dark")
+    expect(currentTypeMode()).toBe("dark")
+
+    setTypeMode("light")
+    expect(document.documentElement.dataset.theme).toBe("light")
+  })
+
+  it("ignores unknown stored values", () => {
+    localStorage.setItem("cw-theme", "purple")
     expect(getTypeMode()).toBeNull()
+  })
+
+  it("clears data-theme when no mode is given", () => {
+    applyTypeMode("dark")
+    applyTypeMode(null)
+    expect(document.documentElement.dataset.theme).toBeUndefined()
   })
 })

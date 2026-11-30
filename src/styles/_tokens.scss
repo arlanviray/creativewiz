@@ -1,0 +1,52 @@
+// Design tokens: one deep-blue accent, blue-tinted neutrals, light + dark.
+// Dark mode follows the system unless the visitor picks one (data-theme on <html>).
+
+$dark-tokens: (
+  bg: #0e131b,
+  surface: #151c27,
+  ink: #e8ecf3,
+  muted: #9aa5b8,
+  line: #263244,
+  accent: #6e9bff,
+  accent-ink: #0b1220,
+  accent-soft: #17243d,
+  shot: #1c2533,
+  error: #ff8a80,
+);
+
+@mixin dark {
+  @each $name, $value in $dark-tokens {
+    --#{$name}: #{$value};
+  }
+  color-scheme: dark;
+}
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #121722;
+  --muted: #586274;
+  --line: #e0e4eb;
+  --accent: #1d5fd1;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8effb;
+  --shot: #dfe5ee;
+  --error: #b3261e;
+
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+  --wrap: 1120px;
+  --header-h: 64px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  @include dark;
+}

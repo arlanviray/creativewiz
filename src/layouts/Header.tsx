@@ -1,165 +1,113 @@
-import { useEffect, useState, type KeyboardEvent } from "react"
+import { useEffect, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
-// library
-import _ from "lodash"
-// assets
-import cwizLogoDark from "../assets/cwiz-logo-dark.png"
-import cwizLogoLight from "../assets/cwiz-logo-light.png"
-import iconDarkMode from "../assets/icon-dark-mode.svg"
-import iconLightMode from "../assets/icon-light-mode.svg"
-// helpers
-import { getTypeMode, setDarkMode, setLightMode } from "../helpers/Utils"
+import { currentTypeMode, setTypeMode, type TypeMode } from "../helpers/Utils"
+
+const nav = [
+  { to: "/", label: "Home", end: true },
+  { to: "/work", label: "Work", end: false },
+  { to: "/contact", label: "Contact", end: false },
+]
 
 function Header() {
   const location = useLocation()
-  const [scrollPos, setScrollPos] = useState("")
-  const [typeMode, setTypeMode] = useState(getTypeMode())
-  const [typeModeSwitcher, setTypeModeSwitcher] = useState(true)
-  const [hamburgerMenu, sethamburgerMenu] = useState("")
-  const isLightMode = typeMode === "light"
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [mode, setMode] = useState<TypeMode>(currentTypeMode)
 
-  // current top-level section, e.g. "work" for /work/advert
-  const activeNav = _.split(location.pathname, "/")[1]
-
+  // close the mobile menu after navigating
   useEffect(() => {
-    const currPage = activeNav
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMenuOpen(false)
+  }, [location.pathname])
 
-    // add class to main
-    const mainTag = document.querySelector("main")
-    if (mainTag) {
-      mainTag.removeAttribute("class")
-      mainTag.classList.add(`${_.isEmpty(currPage) ? "home" : currPage}`)
-    }
-  }, [activeNav]) // triggers when the section changes
-
-  useEffect(() => {
-    // on scroll event, show/hide header (one listener, removed on unmount)
-    let oldScrollY = window.scrollY
-    const onScroll = () => {
-      const headerHeight =
-        document.querySelector("header")?.getBoundingClientRect().height ?? 0
-      if (oldScrollY < window.scrollY && window.scrollY > headerHeight) {
-        setScrollPos("hide-down")
-      } else {
-        setScrollPos("show-up")
-      }
-      oldScrollY = window.scrollY
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  // let keyboard users trigger div "buttons" with Enter or Space
-  const onKeyActivate = (handler: () => void) => (event: KeyboardEvent) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault()
-      handler()
-    }
-  }
-
-  const handleHamburgerMenu = () => {
-    if (window.innerWidth >= 640) return
-
-    if (_.isEmpty(hamburgerMenu)) {
-      sethamburgerMenu("is-active")
-      document.documentElement.classList.add("no-scroll")
-    } else {
-      sethamburgerMenu("")
-      document.documentElement.classList.remove("no-scroll")
-    }
-  }
-
-  const handleTypeMode = () => {
-    if (isLightMode) {
-      setDarkMode()
-      setTypeMode("dark")
-    } else {
-      setLightMode()
-      setTypeMode("light")
-    }
-
-    setTypeModeSwitcher(false)
+  const toggleMode = () => {
+    const next = mode === "dark" ? "light" : "dark"
+    setTypeMode(next)
+    setMode(next)
   }
 
   return (
-    <header className={scrollPos}>
-      <div className="content">
-        <div className="logo">
-          <Link to="/">
-            <img
-              src={
-                isLightMode
-                  ? cwizLogoDark
-                  : _.isEmpty(typeMode)
-                    ? cwizLogoDark
-                    : cwizLogoLight
-              }
-              alt="Creativewiz home"
-              width="156"
-              height="30"
-              className="noresp noselect"
-            />
-          </Link>
-          <div className="logo-circle theme-bg"></div>
-        </div>
-        <div className="navigation">
-          <nav>
-            {/* combine with router "Link" for active state on child pages */}
-            <NavLink onClick={handleHamburgerMenu} className="btn-nav" to="/">
-              Home
-            </NavLink>
-            <Link
-              onClick={handleHamburgerMenu}
-              className={"btn-nav" + (activeNav === "work" ? " active" : "")}
-              to="work/all"
-            >
-              Work
-            </Link>
-            <NavLink
-              onClick={handleHamburgerMenu}
-              className="btn-nav"
-              to="contact"
-            >
-              Contact
-            </NavLink>
+    <header className="site-header">
+      <div className="wrap">
+        <Link className="brand" to="/">
+          <i aria-hidden="true" />
+          <b>Arlan Viray</b>
+          <span>creativewiz</span>
+        </Link>
 
-            {/* <div className="type-mode" onClick={handleTypeMode}>
-              <img src={isLightMode ? iconDarkMode : iconLightMode} width={16} height={16} />
-            </div> */}
-            <div
-              className="type-mode-switcher"
-              data-init={typeModeSwitcher}
-              onClick={handleTypeMode}
-              onKeyDown={onKeyActivate(handleTypeMode)}
-              role="switch"
-              aria-checked={!isLightMode}
-              aria-label="Dark mode"
-              tabIndex={0}
-            >
-              <div className="icon">
-                <img src={iconLightMode} alt="" width={16} height={16} />
-              </div>
-              <div className="icon">
-                <img src={iconDarkMode} alt="" width={16} height={16} />
-              </div>
-            </div>
-          </nav>
-        </div>
-        <div
-          className={"hamburger hamburger--squeeze " + hamburgerMenu}
-          onClick={handleHamburgerMenu}
-          onKeyDown={onKeyActivate(handleHamburgerMenu)}
-          role="button"
-          aria-label="Menu"
-          aria-expanded={!_.isEmpty(hamburgerMenu)}
-          tabIndex={0}
+        <nav
+          id="main-nav"
+          className={"main-nav" + (menuOpen ? " open" : "")}
+          aria-label="Main"
         >
-          <div className="hamburger-box">
-            <div className="hamburger-inner"></div>
-          </div>
-        </div>
+          {nav.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={toggleMode}
+          aria-label={
+            mode === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          }
+          title={mode === "dark" ? "Light mode" : "Dark mode"}
+        >
+          {mode === "dark" ? (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          ) : (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+          )}
+        </button>
+
+        <button
+          type="button"
+          className="icon-btn menu-btn"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="main-nav"
+          aria-label="Menu"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            {menuOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
+          </svg>
+        </button>
       </div>
-      <div className="bottom-outline theme-bg"></div>
     </header>
   )
 }

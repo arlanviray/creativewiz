@@ -1,123 +1,170 @@
-import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-// library
-import _ from "lodash"
-import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
-// helpers
-import { metaTitles } from "../helpers/MetaTitles"
-import { client } from "../helpers/Client"
-// components
-import WorksCard from "../components/WorksCard"
-// types
-import type {
-  AboutIntroSkeleton,
-  IntroEntryFields,
-  WorkEntry,
-  WorkSkeleton,
-} from "../types/contentful"
-// assets
-import logoBg from "../assets/home_hero_bg.jpg"
-import logoCreative from "../assets/home_hero_logo_creative.png"
-import logoWiz from "../assets/home_hero_logo_wiz.png"
-import logoStrapline from "../assets/home_hero_logo_strapline.png"
+import WorkCard from "../components/WorkCard"
+import { caseStudies, clients, intros } from "../content/caseStudies"
+import { links } from "../helpers/links"
+import { pageTitle } from "../helpers/MetaTitles"
+
+const services = [
+  {
+    label: "Web apps & sites",
+    heading: "Fast, maintainable front ends",
+    text: "React, Next.js and TypeScript builds on headless CMSs, from trading platforms to e-commerce.",
+    tags: ["React", "Next.js", "Contentful"],
+  },
+  {
+    label: "AI & MCP",
+    heading: "Connecting products to AI clients",
+    text: "MCP servers and LLM tool design that let Claude and other assistants work with real business data.",
+    tags: ["MCP", "Node.js", "OAuth"],
+  },
+  {
+    label: "Document automation",
+    heading: "Templates that don't break",
+    text: "smartDX templates driven by XML trade data, checked against production with blacklines.",
+    tags: ["smartDX", "XML", "DOCX"],
+  },
+  {
+    label: "Ads, games & microsites",
+    heading: "Interactive campaigns",
+    text: "HTML5 ads, advertorials and games for luxury and publishing brands, built to strict ad specs.",
+    tags: ["HTML5", "GSAP", "Canvas"],
+  },
+]
+
+const facts = [
+  ["Based in", "London, UK"],
+  ["Experience", "25+ years"],
+  ["Core stack", "TypeScript · React · Node.js"],
+  ["Recently", "Scissero · J.P. Morgan"],
+  ["Looking for", "Software engineering or document automation roles"],
+]
 
 function Home() {
-  const [aboutIntro, setAboutIntro] = useState<Partial<IntroEntryFields>>({})
-  const [works, setWorks] = useState<WorkEntry[]>([])
-
-  useEffect(() => {
-    const getAboutIntro = async () => {
-      try {
-        const response = await client.getEntries<AboutIntroSkeleton>({
-          content_type: "aboutIntro",
-          "sys.id": "3KmGcp3xOkLvWndnRcTb1n",
-        })
-        setAboutIntro(response.items[0].fields)
-      } catch (error) {
-        console.warn(error)
-      }
-    }
-
-    const getWorks = async () => {
-      try {
-        const response = await client.getEntries<WorkSkeleton>({
-          content_type: "work",
-        })
-        // display 4 random items from list
-        const randItems = _.sampleSize(response.items, 4)
-        setWorks(randItems)
-      } catch (error) {
-        console.warn(error)
-      }
-    }
-
-    getAboutIntro()
-    getWorks()
-  }, [])
+  const { eyebrow, heading, text } = intros.home
+  const [before, after] = heading.split("AI integrations")
 
   return (
-    <>
-      <title>{metaTitles.home}</title>
+    <div className="wrap">
+      <title>{pageTitle()}</title>
 
-      <section className="hero" style={{ backgroundImage: `url("${logoBg}")` }}>
-        <div className="logo">
-          <img
-            className="creative noselect"
-            src={logoCreative}
-            alt="Creativewiz"
-            width="322"
-            height="81"
-          />
-          <img
-            className="wiz noselect"
-            src={logoWiz}
-            alt=""
-            width="183"
-            height="62"
-          />
-          <div className="circle theme-bg"></div>
-          <div className="rectangles">
-            <div className="item theme-bg"></div>
-            <div className="item theme-bg"></div>
-            <div className="item theme-bg"></div>
-          </div>
-          <img
-            className="strapline noselect"
-            src={logoStrapline}
-            alt="Online Solutions"
-            width="314"
-            height="25"
-          />
+      <section className="hero">
+        <span className="eyebrow">{eyebrow}</span>
+        <h1>
+          {before}
+          <em>AI integrations</em>
+          {after}
+        </h1>
+        <p className="lede">{text}</p>
+        <div className="btn-row">
+          <Link className="btn primary" to="/work">
+            View my work
+          </Link>
+          <a
+            className="btn secondary"
+            href={links.cvSoftware}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Download CV
+          </a>
+          <Link className="btn secondary" to="/contact">
+            Get in touch
+          </Link>
         </div>
       </section>
 
-      <section className="about">
-        <div className="content max-width p-t-96">
-          <div className="h1 theme-color float-left m-r-16">
-            {aboutIntro.header}
-          </div>
-          <div className="description font-size-lg">
-            {aboutIntro.description &&
-              documentToReactComponents(aboutIntro.description)}
-          </div>
+      <section className="clients" aria-label="Selected clients">
+        <span className="eyebrow">Clients include</span>
+        <ul>
+          {clients.map((client) => (
+            <li key={client}>{client}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="block">
+        <div className="section-head">
+          <h2>Selected work</h2>
+          <Link className="link-arrow" to="/work">
+            All projects →
+          </Link>
+        </div>
+        <div className="card-grid">
+          {caseStudies.slice(0, 6).map((study) => (
+            <WorkCard key={study.slug} study={study} />
+          ))}
         </div>
       </section>
 
-      <section className="work-cards">
-        <div className="content max-width p-t-96">
-          <div className="workscard-container">
-            {_.map(works, (item) => (
-              <WorksCard item={item} key={item.sys.id} />
+      <section className="block">
+        <div className="section-head">
+          <h2>What I do</h2>
+        </div>
+        <div className="services">
+          {services.map((service) => (
+            <div className="service" key={service.label}>
+              <span className="eyebrow">{service.label}</span>
+              <h3>{service.heading}</h3>
+              <p>{service.text}</p>
+              <div className="tags">
+                {service.tags.map((tag) => (
+                  <span className="tag" key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="block">
+        <div className="about">
+          <div className="copy">
+            <h2>About me</h2>
+            <p>
+              I started in web design at Dennis Publishing in 2000 and have been
+              building for the web ever since: publishing sites, ad campaigns
+              for Hearst, Facebook's internal GROW site, and CMC Markets'
+              trading website.
+            </p>
+            <p>
+              Since 2025 I've worked with Scissero, first automating
+              structured-products documents for J.P. Morgan in smartDX, then as
+              a software engineer building the company's MCP server and audit
+              logging in TypeScript.
+            </p>
+            <p>Creativewiz is the studio name I use for freelance work.</p>
+            <div className="btn-row">
+              <a
+                className="btn secondary"
+                href={links.cvSoftware}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Software engineer CV
+              </a>
+              <a
+                className="btn secondary"
+                href={links.cvDocument}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Document automation CV
+              </a>
+            </div>
+          </div>
+          <dl className="facts" aria-label="Quick facts">
+            {facts.map(([term, value]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
-          </div>
-          <div className="align-center p-t-32">
-            <Link className="btn" to="/work/all">
-              Show more
-            </Link>
-          </div>
+          </dl>
         </div>
       </section>
-    </>
+    </div>
   )
 }
 
