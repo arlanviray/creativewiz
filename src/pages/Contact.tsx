@@ -1,4 +1,9 @@
-import { Form, useActionData, useLoaderData } from "react-router-dom"
+import {
+  Form,
+  useActionData,
+  useLoaderData,
+  type ActionFunctionArgs,
+} from "react-router-dom"
 // library
 import { toast } from "react-toastify"
 import _ from "lodash"
@@ -6,13 +11,22 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 // helpers
 import { metaTitles } from "../helpers/MetaTitles"
 import { client } from "../helpers/Client"
+// types
+import type { ContactIntroSkeleton } from "../types/contentful"
+
+export type ContactFormData = {
+  name: string
+  email: string
+  message: string
+  website: string // honeypot
+}
+
+/** Server reply shown in place of the form; null keeps the form open */
+export type ContactResult = { sent: boolean; message: string } | null
 
 function Contact() {
-  const data = useLoaderData()
-  const actionData = useActionData()
-
-  // console.log("loaderData", data)
-  // console.log("actionData", actionData)
+  const data = useLoaderData<typeof contactLoader>()
+  const actionData = useActionData<typeof contactAction>()
 
   return (
     <>
@@ -22,7 +36,7 @@ function Contact() {
         <div className="content max-width p-t-96 align-center">
           <div className="h1 theme-color">{data.header}</div>
           <div className="description font-size-lg">
-            {documentToReactComponents(data.description)}
+            {data.description && documentToReactComponents(data.description)}
           </div>
         </div>
       </section>
@@ -30,7 +44,7 @@ function Contact() {
       <section className="contact-form">
         <div className="content max-width-md p-t-48">
           {(() => {
-            if (actionData && _.isBoolean(actionData.sent)) {
+            if (actionData) {
               // render as text, never as HTML
               return <div className="h2 align-center">{actionData.message}</div>
             } else {
@@ -100,7 +114,7 @@ export const contactLoader = async () => {
   // console.log("contactLoader")
 
   // errors are thrown so the route's errorElement shows
-  const response = await client.getEntries({
+  const response = await client.getEntries<ContactIntroSkeleton>({
     content_type: "contactIntro",
     "sys.id": "599Dcth7WsUpy8gE8SL05",
   })
@@ -108,23 +122,30 @@ export const contactLoader = async () => {
 }
 
 // Route action function
-export const contactAction = async ({ request }) => {
-  // console.log("contactAction")
+/** First missing required field as a message, or null if the form is complete */
+export const validateContact = (data: ContactFormData): string | null => {
+  if (_.isEmpty(_.trim(data.name))) return "Name is empty!"
+  if (_.isEmpty(_.trim(data.email))) return "Email is empty!"
+  if (_.isEmpty(_.trim(data.message))) return "Message is empty!"
+  return null
+}
 
+export const contactAction = async ({
+  request,
+}: ActionFunctionArgs): Promise<ContactResult> => {
   const fData = await request.formData()
-  const submitData = {
-    name: fData.get("name"),
-    email: fData.get("email"),
-    message: fData.get("message"),
-    website: fData.get("website"),
+  const field = (key: string) => String(fData.get(key) ?? "")
+  const submitData: ContactFormData = {
+    name: field("name"),
+    email: field("email"),
+    message: field("message"),
+    website: field("website"),
   }
 
-  if (_.isEmpty(submitData.name)) {
-    return toast.error("Name is empty!", { toastId: "name" })
-  } else if (_.isEmpty(submitData.email)) {
-    return toast.error("Email is empty!", { toastId: "email" })
-  } else if (_.isEmpty(submitData.message)) {
-    return toast.error("Message is empty!", { toastId: "message" })
+  const error = validateContact(submitData)
+  if (error) {
+    toast.error(error, { toastId: error })
+    return null
   } else {
     // submit to php email
     try {
@@ -133,10 +154,11 @@ export const contactAction = async ({ request }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(submitData),
       })
-      const data = await response.json()
+      const data: { sent: boolean; message: string } = await response.json()
       // validation errors: keep the form so the visitor can fix it
       if (response.status === 422) {
-        return toast.error(data.message, { toastId: "server" })
+        toast.error(data.message, { toastId: "server" })
+        return null
       }
       return data
     } catch (error) {

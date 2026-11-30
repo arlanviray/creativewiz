@@ -1,5 +1,7 @@
 # Creativewiz
 
+[![CI](https://github.com/arlanviray/creativewiz/actions/workflows/ci.yml/badge.svg)](https://github.com/arlanviray/creativewiz/actions/workflows/ci.yml)
+
 Portfolio website for **Creativewiz**, the web development studio of [Arlan Viray](https://www.linkedin.com/in/arlan-viray-26b4404/). It showcases client work from 2012 onwards: websites, HTML5 ads, advertorials, games and microsites for brands including CMC Markets, Meta (Facebook), Hearst and Gophr.
 
 **Live site:** https://www.creativewiz.uk
@@ -20,10 +22,11 @@ Portfolio website for **Creativewiz**, the web development studio of [Arlan Vira
 
 | Area | Tools |
 | --- | --- |
-| Front end | React 19, React Router 7 (data routers, loaders and actions), Vite 8 |
+| Front end | React 19, TypeScript, React Router 7 (data routers, loaders and actions), Vite 8 |
 | Content | Contentful Delivery API, `@contentful/rich-text-react-renderer` |
 | Styling | SASS partials per base / layout / page / component |
 | Contact form | PHP, PHPMailer, IONOS SMTP |
+| Quality | ESLint, Prettier, Vitest + Testing Library, GitHub Actions CI |
 | Hosting | IONOS (Apache, `.htaccess` for SPA routing and HTTPS redirects) |
 
 ## Getting started
@@ -43,6 +46,12 @@ npm run dev            # http://localhost:5173
 | `npm run dev` | Start the Vite dev server |
 | `npm run build` | Build the site into `dist/` |
 | `npm run preview` | Serve the built `dist/` locally |
+| `npm test` | Run the Vitest test suite (`npm run test:watch` to keep it running) |
+| `npm run lint` | Lint with ESLint |
+| `npm run typecheck` | Type-check with TypeScript |
+| `npm run format` | Format with Prettier (`format:check` to verify) |
+
+Every push and pull request runs format check, lint, type check, tests and build in GitHub Actions.
 
 The Vite dev server doesn't run PHP, so the contact form only works when the built site is served by Apache + PHP (for example MAMP, or the live host).
 
@@ -61,11 +70,13 @@ The Vite dev server doesn't run PHP, so the contact form only works when the bui
 
 ```
 src/
-  App.jsx              routes: home, work/:category, work/:category/:subcategory, work/detail/:id, contact
+  App.tsx              routes: home, work/:category, work/:category/:subcategory, work/detail/:id, contact
   layouts/             header, footer, root and work layouts (the work loader lives here)
   pages/               Home, WorksCategory, WorksAdvertCategory, WorksDetail, Contact, NotFound
   components/          WorksCard
   helpers/             Contentful client, meta titles, utilities (theme mode, animate-on-view)
+  types/               Contentful content types (WorkSkeleton etc.) and helpers
+  test/                Vitest setup and fixtures (tests sit next to the code as *.test.ts(x))
   css/                 SASS partials: base, layouts, pages, components
 public/
   ContactEnquiry.php   contact form endpoint

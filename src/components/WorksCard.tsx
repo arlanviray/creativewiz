@@ -2,27 +2,15 @@ import { useEffect } from "react"
 import { Link } from "react-router-dom"
 // helpers
 import { animateOnView } from "../helpers/Utils"
+// types
+import { assetUrl, type WorkEntry } from "../types/contentful"
 // assets
 import noImage from "../assets/no-image.png"
 
-function WorksCard({ item }) {
-  const {
-    type,
-    advertType,
-    thumbnail,
-    image,
-    position,
-    title,
-    description,
-    year,
-    url,
-    newDeveloper,
-  } = item.fields
-  const useImage = thumbnail
-    ? thumbnail.fields.file.url
-    : image
-    ? image.fields.file.url
-    : noImage
+function WorksCard({ item }: { item: WorkEntry }) {
+  const { type, advertType, thumbnail, image, title, year, newDeveloper } =
+    item.fields
+  const useImage = assetUrl(thumbnail) ?? assetUrl(image) ?? noImage
 
   useEffect(() => {
     animateOnView()

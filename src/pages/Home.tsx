@@ -8,6 +8,13 @@ import { metaTitles } from "../helpers/MetaTitles"
 import { client } from "../helpers/Client"
 // components
 import WorksCard from "../components/WorksCard"
+// types
+import type {
+  AboutIntroSkeleton,
+  IntroEntryFields,
+  WorkEntry,
+  WorkSkeleton,
+} from "../types/contentful"
 // assets
 import logoBg from "../assets/home_hero_bg.jpg"
 import logoCreative from "../assets/home_hero_logo_creative.png"
@@ -15,14 +22,13 @@ import logoWiz from "../assets/home_hero_logo_wiz.png"
 import logoStrapline from "../assets/home_hero_logo_strapline.png"
 
 function Home() {
-  // console.log("Home")
-  const [aboutIntro, setAboutIntro] = useState({})
-  const [works, setWorks] = useState([])
+  const [aboutIntro, setAboutIntro] = useState<Partial<IntroEntryFields>>({})
+  const [works, setWorks] = useState<WorkEntry[]>([])
 
   useEffect(() => {
     const getAboutIntro = async () => {
       try {
-        const response = await client.getEntries({
+        const response = await client.getEntries<AboutIntroSkeleton>({
           content_type: "aboutIntro",
           "sys.id": "3KmGcp3xOkLvWndnRcTb1n",
         })
@@ -34,7 +40,7 @@ function Home() {
 
     const getWorks = async () => {
       try {
-        const response = await client.getEntries({
+        const response = await client.getEntries<WorkSkeleton>({
           content_type: "work",
         })
         // display 4 random items from list
@@ -91,7 +97,8 @@ function Home() {
             {aboutIntro.header}
           </div>
           <div className="description font-size-lg">
-            {documentToReactComponents(aboutIntro.description)}
+            {aboutIntro.description &&
+              documentToReactComponents(aboutIntro.description)}
           </div>
         </div>
       </section>

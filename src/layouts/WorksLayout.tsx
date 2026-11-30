@@ -12,16 +12,22 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 // helpers
 import { metaTitles } from "../helpers/MetaTitles"
 import { client } from "../helpers/Client"
+// types
+import type {
+  IntroEntryFields,
+  WorkIntroSkeleton,
+  WorkSkeleton,
+} from "../types/contentful"
 
 function WorksLayout() {
-  const data = useLoaderData()
-  const [workIntro, setWorkIntro] = useState({})
+  const data = useLoaderData<typeof worksLoader>()
+  const [workIntro, setWorkIntro] = useState<Partial<IntroEntryFields>>({})
   const { category } = useParams()
 
   useEffect(() => {
     const getWorkIntro = async () => {
       try {
-        const response = await client.getEntries({
+        const response = await client.getEntries<WorkIntroSkeleton>({
           content_type: "workIntro",
           "sys.id": "1cGsjwEYNn7j4F1dNeiBYe",
         })
@@ -37,14 +43,14 @@ function WorksLayout() {
   // unique types, sorted alphabetically
   const workType = useMemo(
     () => _.orderBy(_.uniq(_.map(data, (item) => item.fields.type))),
-    [data]
+    [data],
   )
   const workAdvertType = useMemo(
     () =>
       _.orderBy(
-        _.compact(_.uniq(_.map(data, (item) => item.fields.advertType)))
+        _.compact(_.uniq(_.map(data, (item) => item.fields.advertType))),
       ),
-    [data]
+    [data],
   )
 
   // /work on its own shows all items
@@ -66,7 +72,8 @@ function WorksLayout() {
             {workIntro.header}
           </div>
           <div className="description font-size-lg">
-            {documentToReactComponents(workIntro.description)}
+            {workIntro.description &&
+              documentToReactComponents(workIntro.description)}
           </div>
         </div>
       </section>
@@ -108,7 +115,7 @@ function WorksLayout() {
 
 // Route loader function: errors are thrown so the route's errorElement shows
 export const worksLoader = async () => {
-  const response = await client.getEntries({
+  const response = await client.getEntries<WorkSkeleton>({
     content_type: "work",
   })
   // get items order by year

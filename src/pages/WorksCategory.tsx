@@ -3,16 +3,18 @@ import { Navigate, useParams, useRouteLoaderData } from "react-router-dom"
 import _ from "lodash"
 // components
 import WorksCard from "../components/WorksCard"
+// types
+import type { WorkEntry } from "../types/contentful"
 
-function WorksSubCategory() {
+function WorksCategory() {
   // data comes from the parent "works" route, so it's only fetched once
-  const data = useRouteLoaderData("works")
-  const { category, subcategory } = useParams()
+  const data = useRouteLoaderData("works") as WorkEntry[]
+  const { category } = useParams()
 
-  // unknown ad type: show the not-found page (re-checked whenever the URL changes)
+  // unknown category: show the not-found page (re-checked whenever the URL changes)
   const isValid =
-    category === "advert" &&
-    _.some(data, (item) => _.kebabCase(item.fields.advertType) === subcategory)
+    category === "all" ||
+    _.some(data, (item) => _.kebabCase(item.fields.type) === category)
   if (!isValid) {
     return <Navigate to="/error" replace />
   }
@@ -20,7 +22,7 @@ function WorksSubCategory() {
   return (
     <div className="workscard-container">
       {_.map(data, (item) => {
-        if (subcategory === _.kebabCase(item.fields.advertType)) {
+        if (category === _.kebabCase(item.fields.type) || category === "all") {
           return <WorksCard item={item} key={item.sys.id} />
         }
       })}
@@ -28,4 +30,4 @@ function WorksSubCategory() {
   )
 }
 
-export default WorksSubCategory
+export default WorksCategory
