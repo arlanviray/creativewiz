@@ -44,7 +44,7 @@ export const categories: { id: Category | "all"; label: string }[] = [
 export const intros = {
   home: {
     eyebrow: "Software engineer · London",
-    heading: "I build web apps, AI integrations and document automation.",
+    heading: "I build AI integrations, web apps and document automation.",
     text: "25 years shipping for J.P. Morgan, Meta, CMC Markets and Hearst. Most recently I led the build of Scissero's MCP server, which connects Claude to 90+ legal-AI tools.",
   },
   work: {
