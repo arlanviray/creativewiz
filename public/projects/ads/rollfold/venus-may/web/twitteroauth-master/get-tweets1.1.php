@@ -4,10 +4,10 @@ require_once("twitteroauth/twitteroauth.php"); //Path to twitteroauth library
  
 $twitteruser = "GilletteVenusUK";
 $notweets = 2;
-$consumerkey = "Da47HNNNSsr5RG8vx5Q";
-$consumersecret = "ZljFvcNbw1QNDqSSDYnttHmgDXBts4RjtogXyZ9I";
-$accesstoken = "253132244-qCNM9buYwdLOQaraEVpaC2zJzCZor0mS13WOsiU0";
-$accesstokensecret = "YLSB40IalZtHEMAYlf6yJEQjODvsiNJRzOFl9wc0yDCsr";
+$consumerkey = ""; // removed: old Twitter API v1.1 credentials
+$consumersecret = ""; // removed: old Twitter API v1.1 credentials
+$accesstoken = ""; // removed: old Twitter API v1.1 credentials
+$accesstokensecret = ""; // removed: old Twitter API v1.1 credentials
  
 function getConnectionWithAccessToken($cons_key, $cons_secret, $oauth_token, $oauth_token_secret) {
   $connection = new TwitterOAuth($cons_key, $cons_secret, $oauth_token, $oauth_token_secret);
