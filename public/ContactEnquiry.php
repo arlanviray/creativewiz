@@ -23,8 +23,10 @@
         respond(false, "Method not allowed.", 405);
     }
 
-    // SMTP settings live outside the web root and outside Git (see config/mail.example.php)
-    $configFile = __DIR__ . "/../config/mail.php";
+    // SMTP settings live in _private/ (blocked from the web by its .htaccess) and outside Git.
+    // The website folder is the top of the hosting space, so there is no folder above it to use.
+    // See config/mail.example.php.
+    $configFile = __DIR__ . "/_private/mail.php";
     if (!is_readable($configFile)) {
         error_log("ContactEnquiry: missing mail config at " . $configFile);
         respond(false, "Something went wrong. Please try again later.", 500);

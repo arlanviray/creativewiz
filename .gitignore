@@ -25,4 +25,4 @@ dist-ssr
 *.sw?
 
 # SMTP credentials (see config/mail.example.php)
-config/mail.php
+public/_private/mail.php

@@ -1,13 +1,9 @@
 <?php
 // SMTP settings for public/ContactEnquiry.php.
 //
-// Copy this file to mail.php and fill in the real password. Do not commit mail.php.
-// On the server, upload mail.php to a "config" folder NEXT TO the website folder
-// (one level above index.html and ContactEnquiry.php), so it can't be opened in a browser:
-//
-//   config/mail.php
-//   <website folder>/index.html
-//   <website folder>/ContactEnquiry.php
+// Copy this file to public/_private/mail.php and fill in the real password.
+// mail.php is gitignored; public/_private/.htaccess blocks the folder from the web.
+// On the server it ends up at /_private/mail.php next to ContactEnquiry.php.
 return [
     "host"       => "smtp.ionos.co.uk",
     "port"       => 587,
