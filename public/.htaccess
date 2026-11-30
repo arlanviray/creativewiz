@@ -24,3 +24,14 @@
 	Order allow,deny
 	Deny from all
 </FilesMatch>
+
+# Caching: always re-check the HTML (so visitors get new releases straight away),
+# but cache Vite's hashed files in /assets for a year (their names change on every build)
+<IfModule mod_headers.c>
+	<FilesMatch "\.(html|php)$">
+		Header set Cache-Control "no-cache"
+	</FilesMatch>
+	<If "%{REQUEST_URI} =~ m#^/assets/#">
+		Header set Cache-Control "public, max-age=31536000, immutable"
+	</If>
+</IfModule>
