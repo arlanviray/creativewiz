@@ -51,8 +51,8 @@ const router = createBrowserRouter(
         />
         <Route path="*" element={<NotFound />} />
       </Route>
-    </Route>
-  )
+    </Route>,
+  ),
 )
 
 // pick the colour theme once per visit, so re-running the effect can't add a second one
@@ -68,8 +68,10 @@ function App() {
     }
 
     document.body.classList.add(`theme${themeId}`)
-    document.querySelector(`[data-image="favicon"]`).href =
-      `/favicon${themeId}.png`
+    const favicon = document.querySelector<HTMLLinkElement>(
+      `[data-image="favicon"]`,
+    )
+    if (favicon) favicon.href = `/favicon${themeId}.png`
   }, [])
 
   return (

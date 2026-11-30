@@ -6,18 +6,22 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 // helpers
 import { metaTitles } from "../helpers/MetaTitles"
 import { client } from "../helpers/Client"
-// assets
-import noImage from "../assets/no-image.png"
+// types
+import {
+  assetUrl,
+  type WorkFields,
+  type WorkSkeleton,
+} from "../types/contentful"
 
 function WorksDetail() {
   const navigate = useNavigate()
-  const [workDetail, setWorkDetail] = useState({})
+  const [workDetail, setWorkDetail] = useState<Partial<WorkFields>>({})
   const { id } = useParams()
 
   useEffect(() => {
     const getWorkDetail = async () => {
       try {
-        const response = await client.getEntries({
+        const response = await client.getEntries<WorkSkeleton>({
           content_type: "work",
           "sys.id": id,
         })
@@ -33,26 +37,19 @@ function WorksDetail() {
     getWorkDetail()
   }, [id, navigate]) // reload when moving from one project to another
 
-  const {
-    type,
-    advertType,
-    thumbnail,
-    image,
-    position,
-    title,
-    description,
-    year,
-    url,
-  } = workDetail
-  // const bgImage = image ? image.fields.file.url : noImage
+  const { type, advertType, image, position, title, description, year, url } =
+    workDetail
+  const imageUrl = assetUrl(image)
   const bgPosition = position ? position : "center top"
-  const isAdvert = ["Advert"].indexOf(type) !== -1
+  const isAdvert = type === "Advert"
   const linkUrl = isAdvert
     ? "advert/" + _.kebabCase(advertType)
     : _.kebabCase(type)
   const linkText = isAdvert ? advertType : type
   const viewText =
-    ["Website", "Wordpress", "WP-Shopify"].indexOf(type) !== -1 ? "Site" : type
+    type && ["Website", "Wordpress", "WP-Shopify"].includes(type)
+      ? "Site"
+      : type
 
   return (
     <>
@@ -62,12 +59,12 @@ function WorksDetail() {
 
       <section className="work-details">
         {(() => {
-          if (image) {
+          if (imageUrl) {
             return (
               <div
                 className="image"
                 style={{
-                  backgroundImage: `url("${image.fields.file.url}")`,
+                  backgroundImage: `url("${imageUrl}")`,
                   backgroundPosition: bgPosition,
                 }}
               ></div>
@@ -105,7 +102,7 @@ function WorksDetail() {
               </div>
             </div>
             <div className="description font-size-md">
-              {documentToReactComponents(description)}
+              {description && documentToReactComponents(description)}
             </div>
           </div>
         </div>

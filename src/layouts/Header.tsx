@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, type KeyboardEvent } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 // library
 import _ from "lodash"
@@ -13,29 +13,31 @@ import { getTypeMode, setDarkMode, setLightMode } from "../helpers/Utils"
 function Header() {
   const location = useLocation()
   const [scrollPos, setScrollPos] = useState("")
-  const [activeNav, setActiveNav] = useState("")
   const [typeMode, setTypeMode] = useState(getTypeMode())
   const [typeModeSwitcher, setTypeModeSwitcher] = useState(true)
   const [hamburgerMenu, sethamburgerMenu] = useState("")
   const isLightMode = typeMode === "light"
 
+  // current top-level section, e.g. "work" for /work/advert
+  const activeNav = _.split(location.pathname, "/")[1]
+
   useEffect(() => {
-    const currPage = _.split(location.pathname, "/")[1]
-    setActiveNav(currPage)
+    const currPage = activeNav
 
     // add class to main
     const mainTag = document.querySelector("main")
-    mainTag.removeAttribute("class")
-    mainTag.classList.add(`${_.isEmpty(currPage) ? "home" : currPage}`)
-  }, [location]) // triggers everytime URL changed
+    if (mainTag) {
+      mainTag.removeAttribute("class")
+      mainTag.classList.add(`${_.isEmpty(currPage) ? "home" : currPage}`)
+    }
+  }, [activeNav]) // triggers when the section changes
 
   useEffect(() => {
     // on scroll event, show/hide header (one listener, removed on unmount)
     let oldScrollY = window.scrollY
     const onScroll = () => {
-      const headerHeight = document
-        .querySelector("header")
-        .getBoundingClientRect().height
+      const headerHeight =
+        document.querySelector("header")?.getBoundingClientRect().height ?? 0
       if (oldScrollY < window.scrollY && window.scrollY > headerHeight) {
         setScrollPos("hide-down")
       } else {
@@ -48,7 +50,7 @@ function Header() {
   }, [])
 
   // let keyboard users trigger div "buttons" with Enter or Space
-  const onKeyActivate = (handler) => (event) => {
+  const onKeyActivate = (handler: () => void) => (event: KeyboardEvent) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault()
       handler()
@@ -60,10 +62,10 @@ function Header() {
 
     if (_.isEmpty(hamburgerMenu)) {
       sethamburgerMenu("is-active")
-      document.querySelector("html").classList.add("no-scroll")
+      document.documentElement.classList.add("no-scroll")
     } else {
       sethamburgerMenu("")
-      document.querySelector("html").classList.remove("no-scroll")
+      document.documentElement.classList.remove("no-scroll")
     }
   }
 
@@ -89,8 +91,8 @@ function Header() {
                 isLightMode
                   ? cwizLogoDark
                   : _.isEmpty(typeMode)
-                  ? cwizLogoDark
-                  : cwizLogoLight
+                    ? cwizLogoDark
+                    : cwizLogoLight
               }
               alt="Creativewiz home"
               width="156"
