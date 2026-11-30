@@ -1,41 +1,33 @@
-import { useEffect } from "react"
-import { useLoaderData, useNavigate, useParams } from "react-router-dom"
+import { Navigate, useParams, useRouteLoaderData } from "react-router-dom"
 // library
 import _ from "lodash"
 // components
 import WorksCard from "../components/WorksCard"
 
 function WorksCategory() {
-  const navigate = useNavigate()
-  const data = useLoaderData()
+  // data comes from the parent "works" route, so it's only fetched once
+  const data = useRouteLoaderData("works")
   const { category } = useParams()
 
-  useEffect(() => {
-    // get unique type items
-    const uniqType = _.uniq(_.map(data, (item) => item.fields.type))
-
-    // set errors
-    const validType = _.findIndex(uniqType, (type) => {
-      return _.kebabCase(type) === category || category === "all"
-    })
-    if (validType < 0) {
-      navigate("/error", { replace: true })
-    }
-  }, [])
+  // unknown category: show the not-found page (re-checked whenever the URL changes)
+  const isValid =
+    category === "all" ||
+    _.some(data, (item) => _.kebabCase(item.fields.type) === category)
+  if (!isValid) {
+    return <Navigate to="/error" replace />
+  }
 
   return (
-    <>
-      <div className="workscard-container">
-        {_.map(data, (item) => {
-          if (
-            category === _.kebabCase(item.fields.type) ||
-            category === "all"
-          ) {
-            return <WorksCard item={item} key={item.sys.id} />
-          }
-        })}
-      </div>
-    </>
+    <div className="workscard-container">
+      {_.map(data, (item) => {
+        if (
+          category === _.kebabCase(item.fields.type) ||
+          category === "all"
+        ) {
+          return <WorksCard item={item} key={item.sys.id} />
+        }
+      })}
+    </div>
   )
 }
 
