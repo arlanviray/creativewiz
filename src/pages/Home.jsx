@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { Helmet } from "react-helmet"
 import { Link } from "react-router-dom"
 // library
 import _ from "lodash"
@@ -38,7 +37,7 @@ function Home() {
         const response = await client.getEntries({
           content_type: "work",
         })
-        // display 3 random items from list
+        // display 4 random items from list
         const randItems = _.sampleSize(response.items, 4)
         setWorks(randItems)
       } catch (error) {
@@ -52,19 +51,24 @@ function Home() {
 
   return (
     <>
-      <Helmet>
-        <title>{metaTitles.home}</title>
-      </Helmet>
+      <title>{metaTitles.home}</title>
 
       <section className="hero" style={{ backgroundImage: `url("${logoBg}")` }}>
         <div className="logo">
           <img
             className="creative noselect"
             src={logoCreative}
+            alt="Creativewiz"
             width="322"
             height="81"
           />
-          <img className="wiz noselect" src={logoWiz} width="183" height="62" />
+          <img
+            className="wiz noselect"
+            src={logoWiz}
+            alt=""
+            width="183"
+            height="62"
+          />
           <div className="circle theme-bg"></div>
           <div className="rectangles">
             <div className="item theme-bg"></div>
@@ -74,6 +78,7 @@ function Home() {
           <img
             className="strapline noselect"
             src={logoStrapline}
+            alt="Online Solutions"
             width="314"
             height="25"
           />

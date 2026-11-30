@@ -1,8 +1,6 @@
-import { Helmet } from "react-helmet"
 import { Form, useActionData, useLoaderData } from "react-router-dom"
 // library
 import { toast } from "react-toastify"
-import axios from "axios"
 import _ from "lodash"
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 // helpers
@@ -18,9 +16,7 @@ function Contact() {
 
   return (
     <>
-      <Helmet>
-        <title>{metaTitles.contact}</title>
-      </Helmet>
+      <title>{metaTitles.contact}</title>
 
       <section className="contact-intro">
         <div className="content max-width p-t-96 align-center">
@@ -103,15 +99,12 @@ function Contact() {
 export const contactLoader = async () => {
   // console.log("contactLoader")
 
-  try {
-    const response = await client.getEntries({
-      content_type: "contactIntro",
-      "sys.id": "599Dcth7WsUpy8gE8SL05",
-    })
-    return response.items[0].fields
-  } catch (error) {
-    console.warn(error)
-  }
+  // errors are thrown so the route's errorElement shows
+  const response = await client.getEntries({
+    content_type: "contactIntro",
+    "sys.id": "599Dcth7WsUpy8gE8SL05",
+  })
+  return response.items[0].fields
 }
 
 // Route action function
@@ -135,14 +128,19 @@ export const contactAction = async ({ request }) => {
   } else {
     // submit to php email
     try {
-      const response = await axios.post("/ContactEnquiry.php", submitData)
-      return response.data
+      const response = await fetch("/ContactEnquiry.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(submitData),
+      })
+      const data = await response.json()
+      // validation errors: keep the form so the visitor can fix it
+      if (response.status === 422) {
+        return toast.error(data.message, { toastId: "server" })
+      }
+      return data
     } catch (error) {
       console.warn(error)
-      // validation errors: keep the form so the visitor can fix it
-      if (error.response && error.response.status === 422) {
-        return toast.error(error.response.data.message, { toastId: "server" })
-      }
       return {
         sent: false,
         message: "Something went wrong. Please try again later.",

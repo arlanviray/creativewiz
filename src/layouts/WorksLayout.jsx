@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react"
-import { Helmet } from "react-helmet"
+import { useEffect, useMemo, useState } from "react"
 import {
   NavLink,
+  Navigate,
   Outlet,
   useLoaderData,
-  useNavigate,
   useParams,
 } from "react-router-dom"
 // library
@@ -15,55 +14,51 @@ import { metaTitles } from "../helpers/MetaTitles"
 import { client } from "../helpers/Client"
 
 function WorksLayout() {
-  const navigate = useNavigate()
   const data = useLoaderData()
-  const [workIntro, setWorIntro] = useState([])
-  const [workType, setWorkType] = useState([])
-  const [workAdvertType, setWorkAdvertType] = useState([])
-  const { category, subcategory } = useParams()
+  const [workIntro, setWorkIntro] = useState({})
+  const { category } = useParams()
 
   useEffect(() => {
-    // if category does not exist, redirect to WorksCategory
-    if (_.isUndefined(category)) {
-      navigate("all", { replace: true })
-    }
-
-    // Otherwise
     const getWorkIntro = async () => {
       try {
         const response = await client.getEntries({
           content_type: "workIntro",
           "sys.id": "1cGsjwEYNn7j4F1dNeiBYe",
         })
-        setWorIntro(response.items[0].fields)
+        setWorkIntro(response.items[0].fields)
       } catch (error) {
         console.warn(error)
       }
     }
 
     getWorkIntro()
-
-    // get unique type items
-    const uniqType = _.uniq(_.map(data, (item) => item.fields.type))
-    setWorkType(_.orderBy(uniqType)) // sort alphabetically
-
-    // get unique advert type items
-    const uniqAdType = _.uniq(_.map(data, (item) => item.fields.advertType))
-    setWorkAdvertType(_.orderBy(uniqAdType)) // sort alphabetically
   }, [])
+
+  // unique types, sorted alphabetically
+  const workType = useMemo(
+    () => _.orderBy(_.uniq(_.map(data, (item) => item.fields.type))),
+    [data]
+  )
+  const workAdvertType = useMemo(
+    () =>
+      _.orderBy(
+        _.compact(_.uniq(_.map(data, (item) => item.fields.advertType)))
+      ),
+    [data]
+  )
+
+  // /work on its own shows all items
+  if (_.isUndefined(category)) {
+    return <Navigate to="all" replace />
+  }
+
+  const currentType = _.find(workType, (type) => _.kebabCase(type) === category)
 
   return (
     <>
-      <Helmet>
-        <title>
-          {metaTitles.work +
-            _.toString(
-              _.map(workType, (type) =>
-                category === _.kebabCase(type) ? " | " + type : ""
-              )
-            ).replaceAll(",", "")}
-        </title>
-      </Helmet>
+      <title>
+        {metaTitles.work + (currentType ? " | " + currentType : "")}
+      </title>
 
       <section className="work-intro">
         <div className="content max-width p-t-96">
@@ -89,26 +84,19 @@ function WorksLayout() {
                 </NavLink>
               ))}
             </div>
-            {(() => {
-              if (category === "advert") {
-                return (
-                  <div className="workscard-subcategories p-t-16">
-                    {_.map(workAdvertType, (adType) => {
-                      if (!_.isUndefined(adType))
-                        return (
-                          <NavLink
-                            className="btn-subcat"
-                            to={"advert/" + _.kebabCase(adType)}
-                            key={adType}
-                          >
-                            {adType}
-                          </NavLink>
-                        )
-                    })}
-                  </div>
-                )
-              }
-            })()}
+            {category === "advert" && (
+              <div className="workscard-subcategories p-t-16">
+                {_.map(workAdvertType, (adType) => (
+                  <NavLink
+                    className="btn-subcat"
+                    to={"advert/" + _.kebabCase(adType)}
+                    key={adType}
+                  >
+                    {adType}
+                  </NavLink>
+                ))}
+              </div>
+            )}
           </div>
 
           <Outlet />
@@ -118,25 +106,13 @@ function WorksLayout() {
   )
 }
 
-// Route loader function
+// Route loader function: errors are thrown so the route's errorElement shows
 export const worksLoader = async () => {
-  try {
-    const response = await client.getEntries({
-      content_type: "work",
-    })
-    // get items order by year
-    return _.orderBy(
-      response.items,
-      [
-        (obj) => {
-          return obj.fields.year
-        },
-      ],
-      ["desc"]
-    )
-  } catch (error) {
-    console.warn(error)
-  }
+  const response = await client.getEntries({
+    content_type: "work",
+  })
+  // get items order by year
+  return _.orderBy(response.items, [(obj) => obj.fields.year], ["desc"])
 }
 
 export default WorksLayout
