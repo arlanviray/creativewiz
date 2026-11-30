@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { Helmet } from "react-helmet"
 import { Link, useNavigate, useParams } from "react-router-dom"
 // library
 import _ from "lodash"
@@ -12,7 +11,7 @@ import noImage from "../assets/no-image.png"
 
 function WorksDetail() {
   const navigate = useNavigate()
-  const [workDetail, setWorkDetail] = useState([])
+  const [workDetail, setWorkDetail] = useState({})
   const { id } = useParams()
 
   useEffect(() => {
@@ -32,7 +31,7 @@ function WorksDetail() {
     }
 
     getWorkDetail()
-  }, [])
+  }, [id, navigate]) // reload when moving from one project to another
 
   const {
     type,
@@ -57,9 +56,9 @@ function WorksDetail() {
 
   return (
     <>
-      <Helmet>
+      {title && (
         <title>{metaTitles.work + " | " + linkText + " | " + title}</title>
-      </Helmet>
+      )}
 
       <section className="work-details">
         {(() => {
@@ -90,7 +89,12 @@ function WorksDetail() {
                 </div>
               </div>
               <div className="col">
-                <a className="btn" href={url} target="_blank">
+                <a
+                  className="btn"
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   View {viewText}
                 </a>
                 <div className="p-t-8">

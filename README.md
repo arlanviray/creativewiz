@@ -20,7 +20,7 @@ Portfolio website for **Creativewiz**, the web development studio of [Arlan Vira
 
 | Area | Tools |
 | --- | --- |
-| Front end | React 18, React Router 6 (data routers, loaders and actions), Vite |
+| Front end | React 19, React Router 7 (data routers, loaders and actions), Vite 8 |
 | Content | Contentful Delivery API, `@contentful/rich-text-react-renderer` |
 | Styling | SASS partials per base / layout / page / component |
 | Contact form | PHP, PHPMailer, IONOS SMTP |
@@ -28,7 +28,7 @@ Portfolio website for **Creativewiz**, the web development studio of [Arlan Vira
 
 ## Getting started
 
-Requires Node.js 18 or later.
+Requires Node.js 20.19 or later (Vite 8).
 
 ```bash
 git clone https://github.com/arlanviray/creativewiz.git

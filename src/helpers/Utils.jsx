@@ -30,6 +30,10 @@ export const animateOnView = (delayDur = 0.01) => {
   const elems = document.querySelectorAll(".animateOnView")
   if (elems.length) {
     elems.forEach((el, index) => {
+      // each card calls this, so skip elements that are already being watched
+      if (el.dataset.observed) return
+      el.dataset.observed = "true"
+
       // set delay
       el.style.animationDelay = `${delayDur * index}s`
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect } from "react"
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -21,64 +21,55 @@ import WorksAdvertCategory from "./pages/WorksAdvertCategory"
 import WorksDetail from "./pages/WorksDetail"
 import Contact, { contactAction, contactLoader } from "./pages/Contact"
 import NotFound from "./pages/NotFound"
+import ErrorPage from "./pages/ErrorPage"
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<RootLayout />}>
-      <Route index element={<Home />} />
-      <Route path="work" element={<WorksLayout />} loader={worksLoader}>
+      {/* pathless route so loader errors render inside the header/footer layout */}
+      <Route errorElement={<ErrorPage />}>
+        <Route index element={<Home />} />
         <Route
-          path=":category"
-          element={<WorksCategory />}
+          id="works"
+          path="work"
+          element={<WorksLayout />}
           loader={worksLoader}
-        />
+        >
+          {/* children read the parent's data with useRouteLoaderData("works") */}
+          <Route path=":category" element={<WorksCategory />} />
+          <Route
+            path=":category/:subcategory"
+            element={<WorksAdvertCategory />}
+          />
+        </Route>
+        <Route path="work/detail/:id" element={<WorksDetail />} />
         <Route
-          path=":category/:subcategory"
-          element={<WorksAdvertCategory />}
-          loader={worksLoader}
+          path="contact"
+          element={<Contact />}
+          loader={contactLoader}
+          action={contactAction}
         />
+        <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="work/detail/:id" element={<WorksDetail />} />
-      <Route
-        path="contact"
-        element={<Contact />}
-        loader={contactLoader}
-        action={contactAction}
-      />
-      <Route path="*" element={<NotFound />} />
     </Route>
   )
 )
 
+// pick the colour theme once per visit, so re-running the effect can't add a second one
+const themeId = _.random(1, 3)
+
 function App() {
-  const effectCalled = useRef(true)
-  const getRandInt = _.random(1, 3)
-
   useEffect(() => {
-    // stop useEffect to trigger twice
-    if (effectCalled.current) {
-      effectCalled.current = false
-
-      // localStorage
-      if (localStorage.length < 1) {
-        setLightMode()
-      } else {
-        document.body.classList.add(`${getTypeMode()}-mode`)
-      }
-
-      const setRandTheme = () => {
-        document.body.classList.add(`theme${getRandInt}`)
-      }
-
-      const setRandFavicon = () => {
-        document.querySelector(
-          `[data-image="favicon"]`
-        ).href = `/favicon${getRandInt}.png`
-      }
-
-      setRandTheme()
-      setRandFavicon()
+    // localStorage
+    if (getTypeMode()) {
+      document.body.classList.add(`${getTypeMode()}-mode`)
+    } else {
+      setLightMode()
     }
+
+    document.body.classList.add(`theme${themeId}`)
+    document.querySelector(`[data-image="favicon"]`).href =
+      `/favicon${themeId}.png`
   }, [])
 
   return (

@@ -20,29 +20,40 @@ function Header() {
   const isLightMode = typeMode === "light"
 
   useEffect(() => {
-    // console.log("Location changed")
-    const headerHeight = document
-      .querySelector("header")
-      .getBoundingClientRect().height
-    const currPage = _.split(window.location.pathname, "/")[1]
+    const currPage = _.split(location.pathname, "/")[1]
     setActiveNav(currPage)
 
     // add class to main
     const mainTag = document.querySelector("main")
     mainTag.removeAttribute("class")
     mainTag.classList.add(`${_.isEmpty(currPage) ? "home" : currPage}`)
+  }, [location]) // triggers everytime URL changed
 
-    // on scroll event, show/hide header
+  useEffect(() => {
+    // on scroll event, show/hide header (one listener, removed on unmount)
     let oldScrollY = window.scrollY
-    window.addEventListener("scroll", () => {
+    const onScroll = () => {
+      const headerHeight = document
+        .querySelector("header")
+        .getBoundingClientRect().height
       if (oldScrollY < window.scrollY && window.scrollY > headerHeight) {
         setScrollPos("hide-down")
       } else {
         setScrollPos("show-up")
       }
       oldScrollY = window.scrollY
-    })
-  }, [location]) // triggers everytime URL changed
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  // let keyboard users trigger div "buttons" with Enter or Space
+  const onKeyActivate = (handler) => (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      handler()
+    }
+  }
 
   const handleHamburgerMenu = () => {
     if (window.innerWidth >= 640) return
@@ -72,7 +83,7 @@ function Header() {
     <header className={scrollPos}>
       <div className="content">
         <div className="logo">
-          <a href="/">
+          <Link to="/">
             <img
               src={
                 isLightMode
@@ -81,11 +92,12 @@ function Header() {
                   ? cwizLogoDark
                   : cwizLogoLight
               }
+              alt="Creativewiz home"
               width="156"
               height="30"
               className="noresp noselect"
             />
-          </a>
+          </Link>
           <div className="logo-circle theme-bg"></div>
         </div>
         <div className="navigation">
@@ -116,12 +128,17 @@ function Header() {
               className="type-mode-switcher"
               data-init={typeModeSwitcher}
               onClick={handleTypeMode}
+              onKeyDown={onKeyActivate(handleTypeMode)}
+              role="switch"
+              aria-checked={!isLightMode}
+              aria-label="Dark mode"
+              tabIndex={0}
             >
               <div className="icon">
-                <img src={iconLightMode} width={16} height={16} />
+                <img src={iconLightMode} alt="" width={16} height={16} />
               </div>
               <div className="icon">
-                <img src={iconDarkMode} width={16} height={16} />
+                <img src={iconDarkMode} alt="" width={16} height={16} />
               </div>
             </div>
           </nav>
@@ -129,6 +146,11 @@ function Header() {
         <div
           className={"hamburger hamburger--squeeze " + hamburgerMenu}
           onClick={handleHamburgerMenu}
+          onKeyDown={onKeyActivate(handleHamburgerMenu)}
+          role="button"
+          aria-label="Menu"
+          aria-expanded={!_.isEmpty(hamburgerMenu)}
+          tabIndex={0}
         >
           <div className="hamburger-box">
             <div className="hamburger-inner"></div>
