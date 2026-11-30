@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/arlanviray/creativewiz/actions/workflows/ci.yml/badge.svg)](https://github.com/arlanviray/creativewiz/actions/workflows/ci.yml)
 
-Portfolio website for **Creativewiz**, the web development studio of [Arlan Viray](https://www.linkedin.com/in/arlan-viray-26b4404/). It showcases client work from 2012 onwards: websites, HTML5 ads, advertorials, games and microsites for brands including CMC Markets, Meta (Facebook), Hearst and Gophr.
+Portfolio website of [Arlan Viray](https://www.linkedin.com/in/arlan-viray-26b4404/), software engineer. Creativewiz is the studio name for his freelance work. The site shows case studies (AI integrations, document automation, websites, ads and apps) and an archive of client work from 2012 onwards for brands including CMC Markets, Meta (Facebook), Hearst and Gophr.
 
 **Live site:** https://www.creativewiz.uk
 
@@ -12,9 +12,9 @@ Portfolio website for **Creativewiz**, the web development studio of [Arlan Vira
 
 ## Features
 
-- **Content managed in Contentful.** Page intros and every portfolio item come from a headless CMS, so new work can be added without a code change.
-- **Filterable portfolio.** Filter by type (Website, Wordpress, Ad, HTML5 Game…) and by ad format (Rollfold, Leaderboard, Billboard…), each with its own URL.
-- **Light and dark mode**, remembered between visits, plus a random accent colour theme per visit.
+- **Case studies.** Nine featured projects, each with a facts strip, challenge, what was built, result and live links. The copy lives in `src/content/caseStudies.ts`.
+- **Filterable work page.** Filter case studies by area, plus an archive table of older ads, advertorials and microsites loaded from Contentful, with live demo links.
+- **Light and dark mode.** Follows the system setting; the toggle remembers the visitor's choice.
 - **Contact form.** A React Router action posts to a PHP endpoint that sends mail over SMTP with PHPMailer, with server-side validation and a honeypot spam check.
 - **Live demos of older work.** The original HTML5 ads, advertorials, games and microsites are served as static files from `public/projects`.
 
@@ -24,7 +24,7 @@ Portfolio website for **Creativewiz**, the web development studio of [Arlan Vira
 | --- | --- |
 | Front end | React 19, TypeScript, React Router 7 (data routers, loaders and actions), Vite 8 |
 | Content | Contentful Delivery API, `@contentful/rich-text-react-renderer` |
-| Styling | SASS partials per base / layout / page / component |
+| Styling | Sass (`@use` modules) with CSS custom properties for light and dark themes |
 | Contact form | PHP, PHPMailer, IONOS SMTP |
 | Quality | ESLint, Prettier, Vitest + Testing Library, GitHub Actions CI |
 | Hosting | IONOS (Apache, `.htaccess` for SPA routing and HTTPS redirects) |
@@ -55,34 +55,36 @@ Every push and pull request runs format check, lint, type check, tests and build
 
 The Vite dev server doesn't run PHP, so the contact form only works when the built site is served by Apache + PHP (for example MAMP, or the live host).
 
-## Content model (Contentful)
+## Content
 
-| Content type | Used for | Key fields |
-| --- | --- | --- |
-| `aboutIntro` | Home page intro | `header`, `description` (rich text) |
-| `workIntro` | Work page intro | `header`, `description` |
-| `contactIntro` | Contact page intro | `header`, `description` |
-| `work` | Portfolio items | `title`, `type`, `advertType`, `year`, `thumbnail`, `image`, `position`, `description`, `url`, `newDeveloper` |
+- **Case studies and page intros:** `src/content/caseStudies.ts` (typed). Screenshots are in `src/assets/work/`; projects without one use drawn card art.
+- **Archive:** Contentful `work` entries. Entries covered by a case study (see `replaces`) and entries with `newDeveloper` set are left out.
 
-`newDeveloper` greys out a card and disables its link, for sites whose later redesign was built by someone else.
+| Field (`work`) | Used for |
+| --- | --- |
+| `title`, `year` | Archive row |
+| `type`, `advertType` | Archive type label, e.g. "Rollfold ad" |
+| `url` | Demo link, shown only for demos hosted on creativewiz.uk |
+| `newDeveloper` | Hides sites whose later redesign was built by someone else |
 
 ## Project structure
 
 ```
 src/
-  App.tsx              routes: home, work/:category, work/:category/:subcategory, work/detail/:id, contact
-  layouts/             header, footer, root and work layouts (the work loader lives here)
-  pages/               Home, WorksCategory, WorksAdvertCategory, WorksDetail, Contact, NotFound
-  components/          WorksCard
-  helpers/             Contentful client, meta titles, utilities (theme mode, animate-on-view)
-  types/               Contentful content types (WorkSkeleton etc.) and helpers
-  test/                Vitest setup and fixtures (tests sit next to the code as *.test.ts(x))
-  css/                 SASS partials: base, layouts, pages, components
+  App.tsx              routes: /, /work, /work/:slug, /contact (+ redirects from old URLs)
+  content/             case studies, page intros, client list
+  layouts/             header (nav, theme toggle, mobile menu), footer, root layout
+  pages/               Home, Work (+ archive loader), CaseStudy, Contact, NotFound, ErrorPage
+  components/          WorkCard, CardArt
+  helpers/             Contentful client, page titles, links, theme mode
+  styles/              design tokens (light/dark), base, layout, components, pages
+  types/               Contentful content types and helpers
+  test/                Vitest setup (tests sit next to the code as *.test.ts(x))
 public/
   ContactEnquiry.php   contact form endpoint
   _private/            SMTP config (mail.php is gitignored; .htaccess blocks web access)
   projects/            static demos of past ads, advertorials, games and microsites
-  .htaccess            HTTPS + www redirects and SPA routing
+  .htaccess            HTTPS + www redirects, SPA routing, cache headers
   og-image.jpg         link-preview image for LinkedIn, Slack etc.
 config/
   mail.example.php     template for public/_private/mail.php
