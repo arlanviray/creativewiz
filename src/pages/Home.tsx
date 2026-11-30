@@ -129,7 +129,7 @@ function Home() {
               trading website.
             </p>
             <p>
-              Since 2025 I've worked with Scissero, first automating
+              From 2025 to 2026 I worked with Scissero, first automating
               structured-products documents for J.P. Morgan in smartDX, then as
               a software engineer building the company's MCP server and audit
               logging in TypeScript.
