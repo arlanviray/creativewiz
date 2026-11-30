@@ -39,6 +39,7 @@ function WorksCard({ item }) {
           {newDeveloper ? (
             <img
               src={useImage}
+              alt={title}
               style={{
                 marginBottom: "4px",
                 filter: "grayscale(100%)",
@@ -47,7 +48,7 @@ function WorksCard({ item }) {
             />
           ) : (
             <Link to={"/work/detail/" + item.sys.id}>
-              <img src={useImage} />
+              <img src={useImage} alt={title} />
             </Link>
           )}
         </div>
