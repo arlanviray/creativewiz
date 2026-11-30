@@ -10,53 +10,87 @@
     require "vendor/phpmailer/src/SMTP.php";
     require "vendor/Autoloader.php";
 
-    $rest_json = file_get_contents("php://input");
-    $_POST     = json_decode($rest_json, true);
-    $name      = $_POST["name"];
-	$email     = $_POST["email"];
-	$message   = $_POST["message"];
-    $debug     = false;
+    header("Content-Type: application/json; charset=UTF-8");
 
-    if (empty($name) && empty($email) && empty($message)) die();
+    function respond($sent, $message, $status = 200) {
+        http_response_code($status);
+        echo json_encode(["sent" => $sent, "message" => $message]);
+        exit;
+    }
+
+    // Only accept POST requests
+    if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+        respond(false, "Method not allowed.", 405);
+    }
+
+    // SMTP settings live outside the web root and outside Git (see config/mail.example.php)
+    $configFile = __DIR__ . "/../config/mail.php";
+    if (!is_readable($configFile)) {
+        error_log("ContactEnquiry: missing mail config at " . $configFile);
+        respond(false, "Something went wrong. Please try again later.", 500);
+    }
+    $config = require $configFile;
+
+    $input   = json_decode(file_get_contents("php://input"), true);
+    $name    = trim((string) ($input["name"] ?? ""));
+    $email   = trim((string) ($input["email"] ?? ""));
+    $message = trim((string) ($input["message"] ?? ""));
+    $website = trim((string) ($input["website"] ?? "")); // honeypot: real visitors never fill this in
+    $debug   = false;
+
+    // Bots fill in the hidden field; pretend it worked so they don't retry
+    if ($website !== "") {
+        respond(true, "Thank you for contacting Creativewiz! We'll get back to you shortly.");
+    }
+
+    // Server-side validation (the browser checks can be bypassed)
+    if ($name === "" || $email === "" || $message === "") {
+        respond(false, "Please fill in your name, email address and message.", 422);
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        respond(false, "Please enter a valid email address.", 422);
+    }
+    if (mb_strlen($name) > 100 || mb_strlen($email) > 254 || mb_strlen($message) > 5000) {
+        respond(false, "Your message is too long.", 422);
+    }
+
+    // Escape everything that goes into the HTML email
+    $safeName    = htmlspecialchars($name, ENT_QUOTES, "UTF-8");
+    $safeEmail   = htmlspecialchars($email, ENT_QUOTES, "UTF-8");
+    $safeMessage = nl2br(htmlspecialchars($message, ENT_QUOTES, "UTF-8"));
 
     try {
         // Create instance of PHPMailer class
-        $mail = new PHPMailer($debug);
+        $mail = new PHPMailer(true);
         if ($debug) {
             // issue a detailed log
-            $mail->SMTPDebug = SMTP::DEBUG_SERVER; 
+            $mail->SMTPDebug = SMTP::DEBUG_SERVER;
         }
 
         // Authentication with SMTP
-        $mail-> isSMTP();
+        $mail->isSMTP();
         $mail->SMTPAuth = true;
-        
+
         // Login
-        $mail->Host = "smtp.ionos.co.uk";
-        $mail->Port = 587;
-        $mail->Username = "contact@creativewiz.uk";
-        $mail->Password = "Cw1z-avionosemail!";
+        $mail->Host = $config["host"];
+        $mail->Port = $config["port"];
+        $mail->Username = $config["username"];
+        $mail->Password = $config["password"];
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->setFrom("contact@creativewiz.uk", "Creativewiz");
-        $mail->addAddress("arlan.viray@gmail.com", "Arlan Viray");
-        // $mail->addAddress("hang2dam@gmail.com", "Hang Dam);
-        // $mail->addReplyTo("contact@creativewiz.uk", "Creativewiz Information");
+        $mail->setFrom($config["from_email"], $config["from_name"]);
+        $mail->addAddress($config["to_email"], $config["to_name"]);
+        $mail->addReplyTo($email, $name);
         $mail->CharSet = "UTF-8";
         $mail->Encoding = "base64";
         $mail->isHTML(true);
         $mail->Subject = "Contact Enquiry";
-        $mail->Body = "<b>Name:</b> ". $name ."<br><b>Email:</b> ". $email ."<br><b>Message:</b><br>". nl2br($message);
-        // $mail->AltBody = "The text as a simple text element";
+        $mail->Body = "<b>Name:</b> " . $safeName . "<br><b>Email:</b> " . $safeEmail . "<br><b>Message:</b><br>" . $safeMessage;
+        $mail->AltBody = "Name: " . $name . "\nEmail: " . $email . "\nMessage:\n" . $message;
         $mail->send();
 
-        echo json_encode([
-            "sent" => true, 
-            "message" => "Thank you [". $name ."] for contacting Creativewiz!<br>We'll get back to you shortly."
-        ]);
+        respond(true, "Thank you for contacting Creativewiz! We'll get back to you shortly.");
 
     } catch (Exception $e) {
-        // echo "Message could not be sent. Mailer Error: ".$e->getMessage();
-        echo json_encode(["sent" => false, "message" => "Something went wrong!<br>Please try again later."]);
+        error_log("ContactEnquiry: " . $mail->ErrorInfo);
+        respond(false, "Something went wrong. Please try again later.", 500);
     }
-
-?> 
