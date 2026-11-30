@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/arlanviray/creativewiz/actions/workflows/ci.yml/badge.svg)](https://github.com/arlanviray/creativewiz/actions/workflows/ci.yml)
 
-Portfolio website of [Arlan Viray](https://www.linkedin.com/in/arlan-viray-26b4404/), software engineer. Creativewiz is the studio name for his freelance work. The site shows case studies (AI integrations, document automation, websites, ads and apps) and an archive of client work from 2012 onwards for brands including CMC Markets, Meta (Facebook), Hearst and Gophr.
+My portfolio website. I'm [Arlan Viray](https://www.linkedin.com/in/arlan-viray-26b4404/), a software engineer, and Creativewiz is the studio name I use for freelance work. The site shows case studies (AI integrations, document automation, websites, ads and apps) and an archive of client work from 2012 onwards for brands including CMC Markets, Meta (Facebook), Hearst and Gophr.
 
 **Live site:** https://www.creativewiz.uk
 
