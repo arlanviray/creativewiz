@@ -216,7 +216,8 @@ export const caseStudies: CaseStudy[] = [
     ],
     result: "Live at fangshi.co.uk, with the code public on GitHub.",
     links: [
-      { label: "fangshi.co.uk", href: "https://www.fangshi.co.uk" },
+      // the site has no SSL certificate yet, so https:// fails
+      { label: "fangshi.co.uk", href: "http://www.fangshi.co.uk" },
       {
         label: "GitHub",
         href: "https://github.com/arlanviray/fangshi-pianoteacher",
