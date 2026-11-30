@@ -1,18 +1,9 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup } from "@testing-library/react"
-import { afterEach, vi } from "vitest"
-
-// jsdom has no IntersectionObserver (used by animateOnView)
-class IntersectionObserverStub {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-  takeRecords = vi.fn(() => [])
-}
-vi.stubGlobal("IntersectionObserver", IntersectionObserverStub)
+import { afterEach } from "vitest"
 
 afterEach(() => {
   cleanup()
   localStorage.clear()
-  document.body.className = ""
+  delete document.documentElement.dataset.theme
 })

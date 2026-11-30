@@ -1,0 +1,229 @@
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: 700 0.95rem var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+
+  &.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+  &.secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 800;
+  }
+}
+
+.link-arrow {
+  font-weight: 700;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+// project cards
+.card-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.work-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px -18px rgba(17, 30, 60, 0.45);
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  }
+
+  .body {
+    display: grid;
+    gap: 8px;
+    padding: 18px 20px 20px;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted);
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .tags {
+    margin-top: 4px;
+  }
+}
+
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  background: var(--shot);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+}
+
+// drawn card art for projects without screenshots
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: #c9d6ee;
+  background: #0f1724;
+
+  .k {
+    color: #7fa6ff;
+  }
+  .s {
+    color: #9fe0b0;
+  }
+  .c {
+    color: #6c7a92;
+  }
+
+  &.app {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, #1d5fd1, #0f3d91);
+  }
+  &.site {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    padding: 22px 26px;
+    background: #f4efe7;
+    color: #3c3226;
+    font-family: var(--font-sans);
+
+    b {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    span {
+      font-size: 0.8rem;
+      opacity: 0.75;
+    }
+    .bar {
+      height: 8px;
+      width: 70%;
+      border-radius: 4px;
+      background: #d8ccb9;
+      &.short {
+        width: 45%;
+      }
+    }
+  }
+}
+
+.phone {
+  width: 34%;
+  aspect-ratio: 9 / 18;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 6px;
+  padding: 14% 8% 8%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+
+  i {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.85);
+    &:nth-child(3n + 2) {
+      background: rgba(255, 255, 255, 0.45);
+    }
+  }
+}

@@ -1,18 +1,41 @@
-// localStorage
-const lsName = "TYPE_MODE"
+// Light/dark mode: follows the system setting until the visitor picks one with the toggle.
+// index.html applies a saved choice before first paint, so there is no flash.
 export type TypeMode = "light" | "dark"
 
-const setTypeMode = (type: TypeMode) => {
-  localStorage.setItem(lsName, type)
-  document.body.classList.remove("dark-mode", "light-mode")
-  document.body.classList.add(`${type}-mode`)
+const lsName = "cw-theme"
+
+export const getTypeMode = (): TypeMode | null => {
+  try {
+    const value = localStorage.getItem(lsName)
+    return value === "light" || value === "dark" ? value : null
+  } catch {
+    return null
+  }
 }
 
-export const getTypeMode = () => localStorage.getItem(lsName) as TypeMode | null
+export const applyTypeMode = (mode: TypeMode | null) => {
+  if (mode) document.documentElement.dataset.theme = mode
+  else delete document.documentElement.dataset.theme
+}
 
-export const setDarkMode = () => setTypeMode("dark")
+export const setTypeMode = (mode: TypeMode) => {
+  try {
+    localStorage.setItem(lsName, mode)
+  } catch {
+    // private mode or blocked storage: the choice just won't persist
+  }
+  applyTypeMode(mode)
+}
 
-export const setLightMode = () => setTypeMode("light")
+/** The mode on screen right now: the saved choice, else the system setting */
+export const currentTypeMode = (): TypeMode => {
+  const saved = getTypeMode()
+  if (saved) return saved
+  return typeof matchMedia === "function" &&
+    matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light"
+}
 
 // Others
 export const isValidEmailAddress = (email: string) => {
@@ -25,33 +48,4 @@ export const isValidEmailAddress = (email: string) => {
 export const isValidPhoneNumber = (phone: string) => {
   const pattern = new RegExp(/\(?([0-9]{3})\)?([ .-]?)([0-9]{3})\2([0-9]{4})$/i)
   return pattern.test(phone)
-}
-
-// animate on view
-export const animateOnView = (delayDur = 0.01) => {
-  const elems = document.querySelectorAll<HTMLElement>(".animateOnView")
-  if (elems.length) {
-    elems.forEach((el, index) => {
-      // each card calls this, so skip elements that are already being watched
-      if (el.dataset.observed) return
-      el.dataset.observed = "true"
-
-      // set delay
-      el.style.animationDelay = `${delayDur * index}s`
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.intersectionRatio) {
-              // set animation
-              el.classList.add(`anim-${el.dataset.anim}`)
-              observer.unobserve(entry.target)
-            }
-          })
-        },
-        { threshold: 0.5 },
-      )
-      observer.observe(el)
-    })
-  }
 }

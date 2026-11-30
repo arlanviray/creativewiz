@@ -1,0 +1,9 @@
+// react-toastify colours from the site tokens
+:root {
+  --toastify-color-light: var(--surface);
+  --toastify-color-dark: var(--surface);
+  --toastify-text-color-light: var(--ink);
+  --toastify-text-color-dark: var(--ink);
+  --toastify-color-error: var(--error);
+  --toastify-font-family: var(--font-sans);
+}
