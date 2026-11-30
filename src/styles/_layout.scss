@@ -144,6 +144,12 @@ main {
   .wrap > :first-child {
     margin-right: auto;
   }
+  // phones: copyright on its own line, links underneath
+  @media (max-width: 640px) {
+    .wrap > :first-child {
+      flex-basis: 100%;
+    }
+  }
   a {
     color: var(--ink);
     font-weight: 600;

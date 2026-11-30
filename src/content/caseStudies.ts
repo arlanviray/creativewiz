@@ -3,6 +3,8 @@ import gophr from "../assets/work/gophr.jpg"
 import leron from "../assets/work/leron.jpg"
 import wrappmoji from "../assets/work/wrappmoji.jpg"
 import clarks from "../assets/work/clarks.jpg"
+import fangshi from "../assets/work/fangshi.jpg"
+import classicgames from "../assets/work/classicgames.jpg"
 
 // Featured case studies. Copy approved in the "Creativewiz Case Studies" doc.
 // Older work (ads, advertorials, microsites) still comes from Contentful.
@@ -10,7 +12,7 @@ import clarks from "../assets/work/clarks.jpg"
 export type Category = "web" | "ai" | "ads" | "games"
 
 /** Drawn card art for projects without a screenshot */
-export type Art = "mcp" | "doc" | "site" | "app"
+export type Art = "mcp" | "doc"
 
 export type CaseStudy = {
   slug: string
@@ -220,7 +222,7 @@ export const caseStudies: CaseStudy[] = [
         href: "https://github.com/arlanviray/fangshi-pianoteacher",
       },
     ],
-    art: "site",
+    image: fangshi,
   },
   {
     slug: "leron",
@@ -348,7 +350,7 @@ export const caseStudies: CaseStudy[] = [
       },
       { label: "GitHub", href: "https://tinyurl.com/2utrzvdm" },
     ],
-    art: "app",
+    image: classicgames,
   },
 ]
 

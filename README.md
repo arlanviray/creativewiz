@@ -8,7 +8,7 @@ Portfolio website of [Arlan Viray](https://www.linkedin.com/in/arlan-viray-26b44
 
 ![Creativewiz home page](docs/screenshot-home.jpg)
 
-![Work page with filterable project cards](docs/screenshot-work.jpg)
+![Work page with case-study filters](docs/screenshot-work.jpg)
 
 ## Features
 
