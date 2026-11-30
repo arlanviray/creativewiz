@@ -16,12 +16,23 @@ describe("case studies", () => {
     caseStudies.forEach((c) => expect(Boolean(c.image || c.art)).toBe(true))
   })
 
-  it("use a known category and only https links", () => {
+  it("use a known category and web links", () => {
     const ids = categories.map((c) => c.id)
     caseStudies.forEach((c) => {
       expect(ids).toContain(c.category)
-      c.links?.forEach((link) => expect(link.href).toMatch(/^https:\/\//))
+      c.links?.forEach((link) => expect(link.href).toMatch(/^https?:\/\//))
     })
+  })
+
+  // only sites without a working certificate may use http://
+  it("use https except for known http-only sites", () => {
+    const httpOnly = ["www.fangshi.co.uk"]
+    caseStudies.forEach((c) =>
+      c.links?.forEach((link) => {
+        const url = new URL(link.href)
+        if (url.protocol === "http:") expect(httpOnly).toContain(url.hostname)
+      }),
+    )
   })
 
   it("list the Contentful titles they replace", () => {
