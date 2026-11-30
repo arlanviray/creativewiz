@@ -43,25 +43,7 @@ function CardArt({ art }: { art: Art }) {
       </div>
     )
   }
-  if (art === "site") {
-    return (
-      <div className="art site" aria-hidden="true">
-        <b>FangShi</b>
-        <span>Piano lessons</span>
-        <div className="bar" />
-        <div className="bar short" />
-      </div>
-    )
-  }
-  return (
-    <div className="art app" aria-hidden="true">
-      <div className="phone">
-        {Array.from({ length: 9 }, (_, i) => (
-          <i key={i} />
-        ))}
-      </div>
-    </div>
-  )
+  return null
 }
 
 export default CardArt
