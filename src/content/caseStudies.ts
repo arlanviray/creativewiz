@@ -204,7 +204,7 @@ export const caseStudies: CaseStudy[] = [
     facts: {
       client: "FangShi (piano teaching)",
       role: "Designer and developer",
-      stack: ["Next.js", "Contentful", "SWR", "Tailwind"],
+      stack: ["Next.js", "Contentful", "Tailwind", "GitHub Actions"],
     },
     intro: "A fast, easy-to-update website for a piano teacher.",
     challenge:
@@ -212,7 +212,8 @@ export const caseStudies: CaseStudy[] = [
     built: [
       "A responsive site in Next.js with Tailwind, optimised to load fast on any device.",
       "Content managed in Contentful, so new pages and updates need no code changes.",
-      "Data fetching with SWR, so content stays fresh without slowing the page down.",
+      "Pages built from Contentful as static HTML, so search engines see all the content.",
+      "Automatic deploys from GitHub Actions: on demand, or each morning when the content has changed.",
     ],
     result: "Live at fangshi.co.uk, with the code public on GitHub.",
     links: [
