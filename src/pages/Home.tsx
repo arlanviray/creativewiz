@@ -125,8 +125,8 @@ function Home() {
             <p>
               I started in web design at Dennis Publishing in 2000 and have been
               building for the web ever since: publishing sites, ad campaigns
-              for Hearst, Facebook's internal GROW site, and CMC Markets'
-              trading website.
+              for Hearst, Facebook's internal GROW site, Meta's Audience
+              Network website, and CMC Markets' trading website.
             </p>
             <p>
               From 2025 to 2026 I worked with Scissero, first automating
