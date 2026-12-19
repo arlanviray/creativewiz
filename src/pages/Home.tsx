@@ -125,14 +125,20 @@ function Home() {
             <p>
               I started in web design at Dennis Publishing in 2000 and have been
               building for the web ever since: publishing sites, ad campaigns
-              for Hearst, Facebook's internal GROW site, Meta's Audience Network
-              website, and CMC Markets' trading website.
+              for Hearst, Facebook's internal GROW site, and CMC Markets'
+              trading website.
             </p>
             <p>
               From 2025 to 2026 I worked with Scissero, first automating
               structured-products documents for J.P. Morgan in smartDX, then as
               a software engineer building the company's MCP server and audit
               logging in TypeScript.
+            </p>
+            <p>
+              Alongside that, from November 2025 to July 2026, I freelanced for
+              Meta on evenings and weekends as the sole developer on their
+              Audience Network website, built on Meta's in-house modules and
+              working closely with the designer.
             </p>
             <p>Creativewiz is the studio name I use for freelance work.</p>
             <div className="btn-row">
