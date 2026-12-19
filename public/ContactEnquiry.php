@@ -85,7 +85,8 @@
         $mail->CharSet = "UTF-8";
         $mail->Encoding = "base64";
         $mail->isHTML(true);
-        $mail->Subject = "Contact Enquiry";
+        // A separate subject per site and visitor, so Gmail does not merge enquiries into one conversation
+        $mail->Subject = "Creativewiz enquiry from " . $name;
         $mail->Body = "<b>Name:</b> " . $safeName . "<br><b>Email:</b> " . $safeEmail . "<br><b>Message:</b><br>" . $safeMessage;
         $mail->AltBody = "Name: " . $name . "\nEmail: " . $email . "\nMessage:\n" . $message;
         $mail->send();
